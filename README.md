@@ -6,12 +6,31 @@ This repository is a case study: how the product is built, and how its LLM parts
 
 **My role.** I am the founder. AI coding agents write most of the code under my direction; I own the architecture, the evals, the gates and every release decision.
 
-## Where it stands (2026-10-01)
+## At a glance
+
+The engineering question behind Nell & Key is how to make AI-generated learning material reliable enough for a tutor to use. I treat lesson generation, validation and publication as separate steps, with a person making the final decision.
+
+| What I tested | October 2026 result |
+| --- | --- |
+| Calibrating the lesson checker against 15 hand-built missions | Initially rejected 8 valid missions; after correcting the grader, all 15 passed, with a regression test |
+| Generating lessons with a written structure and checking for copying | 15/15 passed the structural checks in a controlled stand-in-model evaluation; copying fell to 1% in the final variant |
+| Testing that the tests actually detect failures | 346 deliberate code mutations across 25 lists for the learning product |
+| End-to-end browser checks across three screen widths | 262 checks, zero failures, on the six-mission Skateboard road |
+
+These are different measurements, not one accuracy score. The lesson evaluation used a stand-in model and measured structural compliance, not learning outcomes. The browser checks cover the scripted flows, not every production path.
+
+## December 2026 reader note
+
+Nell & Key has continued evolving since the October snapshot below. As of December, eight families had become customers. The detailed architecture, measurements and limitations in this case study remain dated to October 1, 2026 so they can be interpreted against the version that was actually examined. I have not treated them as fresh production results or marked unresolved findings as fixed without a newer, documented run.
+
+For my broader quantitative work, see my [academic portfolio](https://github.com/KoKa-Akshat/academic-quant-portfolio).
+
+## Historical product status (2026-10-01)
 
 - Live at nellandkey.com. Roads: Spanish, Websites and Skateboard with six missions each, Trumpet with three of six, and two more, one of them for children who cannot read yet.
-- Nell, the lesson writer behind Mission Arena, had not yet finished a lesson in production: five of six arena sides stopped at a 30 second provider timeout. Fixing that is the current work.
-- The mission writer's eval numbers below come from a stand in model and must be rerun on the production model.
-- The knowledge model that opens each mission runs on constants not yet fitted to real answers, so its "ready" is advice to the tutor, not a measurement.
+- Nell, the lesson writer behind Mission Arena, had not yet finished a lesson in production: five of six arena sides stopped at a 30 second provider timeout. Resolving that timeout was outstanding at the time of this snapshot.
+- The mission writer's eval numbers below came from a stand-in model. A rerun on the production model had not yet been documented at this snapshot.
+- The knowledge model that opened each mission used constants not yet fitted to real answers, so its "ready" status was advice to the tutor, not a measurement.
 
 ## Screens
 
@@ -37,7 +56,7 @@ This repository is a case study: how the product is built, and how its LLM parts
 
 ## The system
 
-The shape the code is moving to under a written consolidation plan, redrawn from the repository's architecture document. Most of it runs today; where it does not yet, the bullets below say so.
+The architecture below reflects the written consolidation plan as of October 1, 2026, redrawn from the repository's architecture document. The bullets distinguish working components from planned changes at that point.
 
 ```mermaid
 flowchart TB
@@ -87,7 +106,7 @@ flowchart TB
 ```
 
 - The engine holds the product's rules (what a mission is, what counts as done, what comes next) and is emitted into two bundles, so a page and the API cannot disagree about a rule.
-- The API is one router. Today each handler decides who may call it; one gate table in the router, with a test that fails for any action without a gate, is planned work. Browsers read and write almost nothing in the database directly.
+- The API is one router. At the October snapshot, each handler decided who could call it; one gate table in the router, with a test that fails for any action without a gate, is planned work. Browsers read and write almost nothing in the database directly.
 - Mission drafts, model turns and voice are called only by the API, after the spend ledger checks the ceilings.
 - A change reaches production one way: the central session runs the gate and puts the change on main, where worker branches arrive as merges; CI runs the gate again on every push; the host builds only the project whose folder changed; and a release is verified by asking the API which commit it runs. Requiring a pull request for every change to main comes with the move to a GitHub organization.
 
